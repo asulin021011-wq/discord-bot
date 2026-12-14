@@ -71,6 +71,11 @@ class General(commands.Cog):
             inline=False,
         )
         embed.add_field(
+            name="\N{WHITE HEAVY CHECK MARK} Verification",
+            value="`/verify-panel` — post the verify panel (admin)",
+            inline=False,
+        )
+        embed.add_field(
             name="\N{SHIELD} Moderation",
             value=(
                 "`/ban` `/kick` `/timeout` `/untimeout`\n"
@@ -85,6 +90,7 @@ class General(commands.Cog):
                 "`/config show` — view settings\n"
                 "`/config staff-role` `/config log-channel`\n"
                 "`/config ticket-category` `/config welcome-channel`\n"
+                "`/config verified-role` `/config logo`\n"
                 "`/config reset` — clear a setting\n"
                 "`/welcome-test` — preview the welcome message"
             ),

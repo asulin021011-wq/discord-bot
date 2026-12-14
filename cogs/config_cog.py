@@ -56,6 +56,9 @@ class ConfigCog(commands.Cog):
         embed.add_field(name="Ticket category", value=fmt(helpers.ticket_category_id(), "channel"), inline=False)
         embed.add_field(name="Ticket-log channel", value=fmt(storage.get_setting("ticket_log_channel_id"), "channel"), inline=False)
         embed.add_field(name="Welcome channel", value=fmt(helpers.welcome_channel_id(), "channel"), inline=False)
+        embed.add_field(name="Verified role", value=fmt(helpers.verified_role_id(), "role"), inline=False)
+        logo = storage.get_setting_str("logo_url")
+        embed.add_field(name="Logo", value=(logo or "*(server icon)*"), inline=False)
         embed.set_footer(text="Set values with the other /config commands.")
         await interaction.response.send_message(embed=embed, ephemeral=True)
 
@@ -96,11 +99,36 @@ class ConfigCog(commands.Cog):
         storage.set_setting("welcome_channel_id", channel.id)
         await interaction.response.send_message(f"\N{WHITE HEAVY CHECK MARK} Welcome channel set to {channel.mention}.", ephemeral=True)
 
+    @config.command(name="verified-role", description="Set the role given when a member verifies.")
+    @app_commands.describe(role="The role members receive after clicking Verify")
+    async def verified_role(self, interaction: discord.Interaction, role: discord.Role) -> None:
+        storage.set_setting("verified_role_id", role.id)
+        await interaction.response.send_message(f"\N{WHITE HEAVY CHECK MARK} Verified role set to {role.mention}.", ephemeral=True)
+
+    @config.command(name="logo", description="Set a logo image URL used in embeds (blank = server icon).")
+    @app_commands.describe(url="Direct image URL (https://...png/jpg). Leave empty to use the server icon.")
+    async def logo(self, interaction: discord.Interaction, url: str = "") -> None:
+        url = url.strip()
+        if url and not url.lower().startswith("https://"):
+            await interaction.response.send_message(
+                "\N{NO ENTRY} Please give a direct image URL starting with `https://`.", ephemeral=True
+            )
+            return
+        storage.set_setting_str("logo_url", url or None)
+        if url:
+            embed = helpers.make_embed("Logo updated", "This image will now appear in embeds.", color=helpers.COLOR_GREEN)
+            embed.set_thumbnail(url=url)
+            await interaction.response.send_message(embed=embed, ephemeral=True)
+        else:
+            await interaction.response.send_message(
+                "\N{WHITE HEAVY CHECK MARK} Logo cleared — embeds will use the server icon.", ephemeral=True
+            )
+
     @config.command(name="reset", description="Clear one setting.")
     @app_commands.describe(setting="Which setting to clear")
     async def reset(
         self, interaction: discord.Interaction,
-        setting: Literal["staff-role", "log-channel", "ticket-category", "ticket-log-channel", "welcome-channel"],
+        setting: Literal["staff-role", "log-channel", "ticket-category", "ticket-log-channel", "welcome-channel", "verified-role", "logo"],
     ) -> None:
         key_map = {
             "staff-role": "staff_role_id",
@@ -108,8 +136,13 @@ class ConfigCog(commands.Cog):
             "ticket-category": "ticket_category_id",
             "ticket-log-channel": "ticket_log_channel_id",
             "welcome-channel": "welcome_channel_id",
+            "verified-role": "verified_role_id",
+            "logo": "logo_url",
         }
-        storage.set_setting(key_map[setting], None)
+        if setting == "logo":
+            storage.set_setting_str("logo_url", None)
+        else:
+            storage.set_setting(key_map[setting], None)
         await interaction.response.send_message(f"\N{WHITE HEAVY CHECK MARK} Cleared **{setting}**.", ephemeral=True)
 
 

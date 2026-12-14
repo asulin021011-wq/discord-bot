@@ -207,6 +207,7 @@ async def _open_ticket(interaction: discord.Interaction, reason: str, descriptio
         "חבר צוות יכול ללחוץ **תפוס טיקט**, ולסגירה לחצו **סגור טיקט**.",
         color=helpers.COLOR_BLURPLE,
     )
+    helpers.brand(embed, guild)
     mention_text = user.mention
     if staff_role is not None:
         mention_text += f" {staff_role.mention}"
@@ -400,6 +401,7 @@ class Tickets(commands.Cog):
             "צוות התמיכה שלנו יעזור לכם בהקדם \N{SPARKLES}",
             color=helpers.COLOR_BLURPLE,
         )
+        helpers.brand(embed, interaction.guild, big=True)
         try:
             await interaction.channel.send(embed=embed, view=TicketPanelView())
         except discord.Forbidden:

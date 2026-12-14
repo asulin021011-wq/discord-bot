@@ -65,6 +65,7 @@ SETTING_KEYS = (
     "ticket_category_id",
     "ticket_log_channel_id",
     "welcome_channel_id",
+    "verified_role_id",
 )
 
 
@@ -83,6 +84,21 @@ def set_setting(key: str, value: int | None) -> None:
         settings.pop(key, None)
     else:
         settings[key] = int(value)
+    _save(_SETTINGS_FILE, settings)
+
+
+def get_setting_str(key: str) -> str | None:
+    """Like get_setting but for text values (e.g. a logo image URL)."""
+    val = get_settings().get(key)
+    return str(val) if val is not None else None
+
+
+def set_setting_str(key: str, value: str | None) -> None:
+    settings = get_settings()
+    if not value:
+        settings.pop(key, None)
+    else:
+        settings[key] = str(value)
     _save(_SETTINGS_FILE, settings)
 
 

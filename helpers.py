@@ -55,6 +55,38 @@ def welcome_channel_id() -> int | None:
     return _resolve("welcome_channel_id", "WELCOME_CHANNEL_ID")
 
 
+def verified_role_id() -> int | None:
+    return _resolve("verified_role_id", "VERIFIED_ROLE_ID")
+
+
+def logo_url(guild: discord.Guild | None) -> str | None:
+    """The logo image to brand embeds with.
+
+    Priority: a URL set in-server via /config logo, then the LOGO_URL env
+    variable, then the server's own icon. Returns None if none exist.
+    """
+    val = storage.get_setting_str("logo_url")
+    if val:
+        return val
+    env = os.getenv("LOGO_URL", "").strip()
+    if env:
+        return env
+    if guild is not None and guild.icon is not None:
+        return guild.icon.url
+    return None
+
+
+def brand(embed: discord.Embed, guild: discord.Guild | None, big: bool = False) -> discord.Embed:
+    """Add the logo image to an embed (thumbnail by default, or a big image)."""
+    url = logo_url(guild)
+    if url:
+        if big:
+            embed.set_image(url=url)
+        else:
+            embed.set_thumbnail(url=url)
+    return embed
+
+
 def is_staff(member: discord.Member) -> bool:
     """True if the member is an admin or has the configured staff role."""
     if member.guild_permissions.administrator:

@@ -29,6 +29,7 @@ def _welcome_embed(member: discord.Member) -> discord.Embed:
         color=helpers.COLOR_GREEN,
     )
     embed.set_thumbnail(url=member.display_avatar.url)
+    helpers.brand(embed, member.guild, big=True)  # logo as the large image
     return embed
 
 
@@ -40,6 +41,8 @@ def _goodbye_embed(member: discord.Member) -> discord.Embed:
         color=helpers.COLOR_RED,
     )
     embed.set_thumbnail(url=member.display_avatar.url)
+    if (url := helpers.logo_url(member.guild)):
+        embed.set_footer(text=member.guild.name, icon_url=url)
     return embed
 
 
